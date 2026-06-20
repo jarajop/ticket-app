@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Erreur{% endblock %}
+{% block content %}
+<div class="card" style="margin-top:2rem;">
+  <div class="card-header" style="background:#842029;">
+    <h1>⚠️ Une erreur s'est produite</h1>
+  </div>
+  <div class="card-body">
+    <div class="alert alert-danger">{{ message }}</div>
+    <a href="/" class="btn btn-primary" style="display:block; text-align:center;">
+      ← Retour à l'accueil
+    </a>
+  </div>
+</div>
+{% endblock %}

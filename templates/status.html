@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Statut commande - {{ order.id[:8].upper() }}{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-top:2rem;">
+
+  {% if order.status == 'SUCCESS' %}
+  <div class="card-header" style="background:#155724;">
+    <h1>✅ Paiement confirmé !</h1>
+    <p>Votre billet est prêt à être téléchargé</p>
+  </div>
+  {% elif order.status == 'FAILED' %}
+  <div class="card-header" style="background:#842029;">
+    <h1>❌ Paiement échoué</h1>
+    <p>Une erreur s'est produite lors du paiement</p>
+  </div>
+  {% else %}
+  <div class="card-header" style="background:#856404;">
+    <h1>⏳ Paiement en attente</h1>
+    <p>En attente de confirmation de paiement</p>
+  </div>
+  {% endif %}
+
+  <div class="card-body">
+
+    <div style="display:flex; align-items:center; gap:.7rem; margin-bottom:1.5rem;">
+      <span>Statut :</span>
+      <span class="status-badge status-{{ order.status }}">
+        {{ order.status }}
+      </span>
+    </div>
+
+    <div style="margin-bottom:1.5rem;">
+      <div class="info-row">
+        <span class="info-label">Référence</span>
+        <span class="info-value" style="font-family:monospace;">{{ order.id[:8].upper() }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Nom</span>
+        <span class="info-value">{{ order.name }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Email</span>
+        <span class="info-value">{{ order.email }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Téléphone</span>
+        <span class="info-value">{{ order.phone }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Montant</span>
+        <span class="info-value">{{ "{:,}".format(order.amount) }} FCFA</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Mode de paiement</span>
+        <span class="info-value">{{ order.payment_method.replace('_',' ').title() }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Date</span>
+        <span class="info-value">{{ order.created_at[:16] }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Événement</span>
+        <span class="info-value">{{ event }}</span>
+      </div>
+    </div>
+
+    {% if order.status == 'SUCCESS' %}
+    <div class="alert alert-success">
+      🎉 <strong>Félicitations {{ order.name }} !</strong>
+      Votre paiement a été confirmé. Téléchargez votre billet PDF ci-dessous.
+    </div>
+    <a href="/download/{{ order.id }}" class="btn btn-success" style="display:block; text-align:center; font-size:1.1rem;">
+      📥 Télécharger mon billet PDF (avec QR Code)
+    </a>
+
+    {% elif order.status == 'PENDING' %}
+    <div class="alert alert-warning">
+      ⏳ Le paiement n'a pas encore été confirmé. Si vous avez approuvé le paiement sur votre téléphone, la confirmation peut prendre quelques instants.
+    </div>
+    <button onclick="window.location.reload()" class="btn btn-outline" style="display:block; text-align:center;">
+      🔄 Actualiser le statut
+    </button>
+
+    {% elif order.status == 'FAILED' %}
+    <div class="alert alert-danger">
+      Le paiement a échoué ou a été annulé. Vous pouvez réessayer.
+    </div>
+    <a href="/" class="btn btn-primary" style="display:block; text-align:center;">
+      🔁 Réessayer un paiement
+    </a>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if order.status == 'PENDING' %}
+<script>
+  // Auto-refresh every 10s while pending
+  setTimeout(() => window.location.reload(), 10000);
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Paiement en attente{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-top:2rem;">
+  <div class="card-header">
+    <h1>⏳ Paiement en cours de traitement</h1>
+    <p>Votre demande de paiement a été envoyée</p>
+  </div>
+  <div class="card-body">
+
+    <div class="alert alert-warning">
+      <strong>📱 Action requise sur votre téléphone</strong><br>
+      Vous allez recevoir une notification USSD / push sur le <strong>{{ phone }}</strong>.
+      Confirmez le paiement de <strong>{{ "{:,}".format(amount) }} FCFA</strong> via <strong>{{ method }}</strong>.
+    </div>
+
+    <div style="margin-bottom:1.5rem;">
+      <div class="info-row">
+        <span class="info-label">Nom</span>
+        <span class="info-value">{{ name }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Référence commande</span>
+        <span class="info-value" style="font-family:monospace;">{{ order_id[:8].upper() }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Montant</span>
+        <span class="info-value">{{ "{:,}".format(amount) }} FCFA</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Événement</span>
+        <span class="info-value">{{ event }}</span>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin: 1.5rem 0;">
+      <div id="loader" style="font-size:3rem; animation: spin 2s linear infinite; display:inline-block;">⌛</div>
+      <p id="statusMsg" style="color:#666; margin-top:.5rem;">Vérification du paiement…</p>
+    </div>
+
+    <a href="/status/{{ order_id }}" class="btn btn-outline" style="display:block; text-align:center; margin-top:1rem;">
+      🔍 Vérifier le statut de ma commande
+    </a>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+</style>
+<script>
+  // Auto-poll status every 5 seconds
+  const orderId = "{{ order_id }}";
+  let attempts  = 0;
+
+  async function checkStatus() {
+    attempts++;
+    if (attempts > 24) { // 2 minutes max
+      document.getElementById('statusMsg').textContent = "Délai dépassé. Vérifiez manuellement.";
+      return;
+    }
+
+    try {
+      const resp = await fetch(`/status/${orderId}`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      // Just redirect to the status page after 3 attempts so the user sees fresh state
+      if (attempts >= 3) {
+        window.location.href = `/status/${orderId}`;
+      }
+    } catch(e) { /* ignore */ }
+  }
+
+  setTimeout(() => { window.location.href = `/status/${orderId}`; }, 8000);
+</script>
+{% endblock %}

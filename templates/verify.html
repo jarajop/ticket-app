@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Vérification du billet{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-top:2rem;">
+  {% if valid %}
+  <div class="card-header" style="background:#155724;">
+    <h1>✅ Billet VALIDE</h1>
+    <p>Ce billet est authentique et a été payé</p>
+  </div>
+  <div class="card-body">
+    <div class="alert alert-success">✔ Billet vérifié avec succès</div>
+    <div class="info-row">
+      <span class="info-label">Titulaire</span>
+      <span class="info-value">{{ order.name }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Email</span>
+      <span class="info-value">{{ order.email }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Référence</span>
+      <span class="info-value" style="font-family:monospace;">{{ order.id[:8].upper() }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Montant payé</span>
+      <span class="info-value">{{ "{:,}".format(order.amount) }} FCFA</span>
+    </div>
+  </div>
+  {% else %}
+  <div class="card-header" style="background:#842029;">
+    <h1>❌ Billet INVALIDE</h1>
+    <p>Ce billet n'est pas reconnu ou n'a pas été payé</p>
+  </div>
+  <div class="card-body">
+    <div class="alert alert-danger">Ce billet est invalide ou introuvable dans notre système.</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
