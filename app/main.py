@@ -192,7 +192,6 @@ async def pay(
             "successUrl": f"{APP_BASE_URL}/success",
             "cancelUrl": f"{APP_BASE_URL}/failed"
 
-
         }
 
 

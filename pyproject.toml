@@ -35,9 +35,7 @@ dependencies = [
     "asyncpg",
     "weasyprint",
     "pydantic",
-    "email-validator",
-    "resend"
-
+    "email-validator"
 
 ]
 

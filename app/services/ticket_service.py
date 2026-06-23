@@ -26,10 +26,11 @@ EMAIL_HTML_TEMPLATE = """\
   <p>
     <strong>Date&nbsp;:</strong> Dimanche 19 juillet \u00e0 13h00<br>
     <strong>Lieu&nbsp;:</strong> Th\u00e9\u00e2tre National Daniel Sorano<br>
+    <strong>Parrain :</strong> Pr. Elhadji Amadou Lamine Bathily
     <strong>Num\u00e9ro de billet&nbsp;:</strong> {numero_format}
   </p>
   <p>Pr\u00e9sentez le QR code de ce billet (\u00e0 l'\u00e9cran ou imprim\u00e9) \u00e0 l'entr\u00e9e.</p>
-  <p style="color:#6b7b80; font-size:13px;">DOPAMINE \u2013 Pr. Elhadji Amadou Lamine Bathily</p>
+  <p style="color:#6b7b80; font-size:13px;">DOPAMINE</p>
 </div>
 """
 
