@@ -7,7 +7,7 @@ import os
 
 load_dotenv()
 
-NEON_NEON_DATABASE_URL= os.getenv("NEON_DATABASE_URL")
+NEON_DATABASE_URL= os.getenv("NEON_DATABASE_URL")
 
 engine = create_engine(NEON_DATABASE_URL)
 
