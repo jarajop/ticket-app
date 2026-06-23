@@ -7,9 +7,11 @@ import os
 
 load_dotenv()
 
-NEON_DATABASE_URL= os.getenv("NEON_DATABASE_URL")
-
-engine = create_engine(NEON_DATABASE_URL)
+NEON_DATABASE_URL= os.getenv("NEON_DATABASE_URL") 
+DATABASE_URL=os.getenv("DATABASE_URL")
+print(NEON_DATABASE_URL)
+url=NEON_DATABASE_URL or DATABASE_URL
+engine = create_engine(url)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
