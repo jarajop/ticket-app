@@ -13,7 +13,6 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.application import MIMEApplication
 
-import resend
 
 load_dotenv()
 API_KEY=os.getenv("RESEND_API_KEY")
@@ -53,24 +52,4 @@ async def send_pdf_email(to_email: str, subject: str, html_body: str, pdf_files:
         print(f"Successfully sent email to {to_email}!")
     except Exception as e:
         print(f"Failed to send email: {e}")
-
-
-async def send_pdf_email_1(to_email: str, subject: str, html_body: str, pdf_files: list) -> None:
-    """Transmits the compiled layout and multi-ticket attachments via Resend."""
-    attachments = []
-    
-    # Correctly map each individual raw byte string to its own attachment
-    for index, pdf_bytes in enumerate(pdf_files, start=1):
-        attachments.append({
-            "content": list(pdf_bytes),  # Converts raw bytes into an integer array for Resend
-            "filename": f"billet_{index:02d}.pdf",
-        })
-    print(to_email)
-    resend.Emails.send({
-        "from": "onboarding@resend.dev", # Update to your domain in production
-        "to": "sendev1499@gmail.com",
-        "subject": subject,
-        "html": html_body,
-        "attachments": attachments
-    })
 
