@@ -18,7 +18,6 @@ load_dotenv()
 API_KEY=os.getenv("RESEND_API_KEY")
 APP_PASSWORD=os.getenv("APP_PASSWORD")
 
-resend.api_key = API_KEY
 
 
 async def send_pdf_email(to_email: str, subject: str, html_body: str, pdf_files: list):
