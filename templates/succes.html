@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Confirmation de commande{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-10 bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 animate-fade-in">
+  
+  <div class="bg-gradient-to-r from-emerald-500 to-teal-600 p-8 text-white text-center relative">
+    <div class="mx-auto w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mb-3 backdrop-blur-sm shadow-sm">
+      <svg class="w-10 h-10 text-white animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+      </svg>
+    </div>
+    <h1 class="text-2xl font-bold tracking-tight">Paiement Confirmé !</h1>
+    <p class="text-emerald-100 text-sm mt-1">Merci pour votre confiance, {{ prenom }} !</p>
+  </div>
+
+  <div class="p-6 space-y-6">
+    
+    <div class="bg-emerald-50/60 border border-emerald-100 rounded-xl p-4 text-center">
+      <p class="text-sm text-emerald-800 font-medium">
+        📧 Vos billets électroniques ont été générés et envoyés à l'adresse suivante :
+      </p>
+      <p class="text-indigo-600 font-semibold mt-1 break-all select-all">{{ email }}</p>
+    </div>
+
+    <div>
+      <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2 pl-1">Détails de la réservation</h3>
+      <div class="bg-gray-50 border border-gray-100 rounded-xl p-4 space-y-3 shadow-sm">
+        <div class="flex justify-between items-center text-sm">
+          <span class="text-gray-500">Acheteur</span>
+          <span class="font-semibold text-gray-800">{{ prenom }} {{ nom }}</span>
+        </div>
+        <div class="flex justify-between items-center text-sm">
+          <span class="text-gray-500">Quantité</span>
+          <span class="bg-indigo-100 text-indigo-700 font-bold px-2.5 py-0.5 rounded-full text-xs">
+            {{ ticket_count }} Billet{{ 's' if ticket_count > 1 else '' }}
+          </span>
+        </div>
+        <div class="flex justify-between items-center text-sm pt-2 border-t border-gray-200/60">
+          <span class="text-gray-500">Référence Commande</span>
+          <span class="font-mono text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded font-bold">{{ order_id }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 pl-1">📌 Informations Importantes</h4>
+      <ul class="text-xs text-gray-600 space-y-2 bg-amber-50/50 border border-amber-100 p-4 rounded-xl">
+        <li class="flex items-start gap-2">
+          <span>🕒</span>
+          <span>Si vous ne recevez pas l'email d'ici 5 minutes, pensez à vérifier votre dossier de <strong>Courriers indésirables (Spam)</strong>.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span>📲</span>
+          <span>Chaque billet dispose d'un <strong>code QR unique</strong>. Téléchargez les fichiers PDF joints à l'email et conservez-les sur votre téléphone.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="pt-2">
+      <a href="/" 
+         class="w-full block text-center bg-gray-900 hover:bg-gray-800 text-white font-medium py-3 px-4 rounded-xl shadow-md transition duration-200 ease-in-out transform hover:-translate-y-0.5">
+        Acheter d'autres billets
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

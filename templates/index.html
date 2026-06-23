@@ -2,96 +2,115 @@
 {% block title %}Acheter un billet - {{ event }}{% endblock %}
 
 {% block content %}
-<div class="card" style="margin-top:2rem;">
-  <div class="card-header">
-    <h1>🎟️ {{ event }}</h1>
-    <p>Réservez votre place dès maintenant · Paiement sécurisé</p>
+<div class="max-w-md mx-auto mt-8 bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+  
+  <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white text-center">
+    <h1 class="text-2xl font-bold flex items-center justify-center gap-2">
+      🎟️ {{ event }}
+    </h1>
+    <p class="text-blue-100 text-sm mt-1">Réservez votre place dès maintenant · Paiement sécurisé</p>
   </div>
-  <div class="card-body">
 
-    <div style="text-align:center; margin-bottom:1.5rem;">
-      <div class="price-badge">{{ "{:,}".format(price) }} FCFA / billet</div>
+  <div class="p-6 space-y-6">
+
+    <div class="text-center">
+      <span class="inline-block bg-indigo-50 text-indigo-700 font-semibold px-4 py-1.5 rounded-full text-sm border border-indigo-100">
+        {{ "{:,}".format(price) }} FCFA / billet
+      </span>
     </div>
 
-    <form method="POST" action="/paying" id="checkoutForm">
+    <form method="POST" action="/paying" id="checkoutForm" class="space-y-4">
 
-      <div class="form-group">
-        <label for="name">👤 Nom complet</label>
-        <input type="text" id="name" name="name" placeholder="Ex: Amadou Diallo" required>
+      <div>
+        <label for="prenom" class="block text-sm font-medium text-gray-700 mb-1">👤 Prenom</label>
+        <input type="text" id="prenom" name="prenom" placeholder="Ex: Amadou Diallo" required
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
       </div>
 
-      <div class="form-group">
-        <label for="email">📧 Adresse email</label>
-        <input type="email" id="email" name="email" placeholder="votre@email.com" required>
+      <div>
+        <label for="nom" class="block text-sm font-medium text-gray-700 mb-1">👤 Nom</label>
+        <input type="text" id="nom" name="nom" placeholder="Ex: Amadou Diallo" required
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
       </div>
 
-      <div class="form-group">
-        <label for="phone">📱 Numéro de téléphone</label>
-        <input type="tel" id="phone" name="phone" placeholder="221770000000" required>
-        <small style="color:#666; font-size:.82rem; margin-top:.3rem; display:block;">
-          Format international: 221 + numéro (ex: 221776543210)
-        </small>
+      <div>
+        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">📧 Adresse email</label>
+        <input type="email" id="email" name="email" placeholder="votre@email.com" required
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
       </div>
 
-      <div class="form-group">
-        <label>💳 Mode de paiement</label>
-        <div class="payment-methods">
+      <div>
+        <label for="number_of_ticket" class="block text-sm font-medium text-gray-700 mb-1">🎟️ Nombre de tickets (Max 10)</label>
+        <input type="number" id="number_of_ticket" name="number_of_ticket" value="1" min="1" max="10" required
+               hx-post="/calculate-total" 
+               hx-trigger="input, change" 
+               hx-target="#price-summary"
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+      </div>
 
-          <label class="method-card">
-            <input type="radio" name="method" value="wave" required>
-            <span class="method-icon">🌊</span>
+      <div>
+        <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">📱 Numéro de téléphone</label>
+        <input type="tel" id="phone" name="phone" placeholder="221770000000" required
+               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+        <p class="text-xs text-gray-500 mt-1">Format international: 221 + numéro (ex: 221776543210)</p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">💳 Mode de paiement</label>
+        <div class="grid grid-cols-1 gap-3">
+          <label class="relative flex items-center p-4 border border-indigo-100 bg-indigo-50/40 rounded-xl cursor-pointer hover:bg-indigo-50 transition group">
+            <input type="radio" name="method" value="wave" checked required 
+                   class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300">
+            <span class="text-2xl mx-3 group-hover:scale-110 transition-transform">🌊</span>
             <div>
-              <div class="method-label">Wave</div>
-              <div style="font-size:.8rem; color:#666;">Paiement instantané</div>
+              <span class="block text-sm font-semibold text-gray-800">Wave</span>
+              <span class="block text-xs text-gray-500">Paiement instantané</span>
             </div>
           </label>
-
-          <label class="method-card">
-            <input type="radio" name="method" value="orange_money">
-            <span class="method-icon">🍊</span>
-            <div>
-              <div class="method-label">Orange Money</div>
-              <div style="font-size:.8rem; color:#666;">Paiement mobile</div>
-            </div>
-          </label>
-
         </div>
       </div>
 
-      <div style="background:#f8f9fa; border-radius:8px; padding:1rem; margin-bottom:1.5rem;">
-        <div class="info-row">
-          <span class="info-label">Prix du billet</span>
-          <span class="info-value">{{ "{:,}".format(price) }} FCFA</span>
+      <div id="price-summary" class="bg-gray-50 rounded-xl p-4 space-y-2 border border-gray-100">
+        <div class="flex justify-between text-sm text-gray-600">
+          <span>Prix du billet</span>
+          <span>{{ "{:,}".format(price) }} FCFA</span>
         </div>
-        <div class="info-row">
-          <span class="info-label">Frais</span>
-          <span class="info-value" style="color:var(--success)">0 FCFA</span>
+        <div class="flex justify-between text-sm text-gray-600">
+          <span>Frais</span>
+          <span class="text-green-600 font-medium">0 FCFA</span>
         </div>
-        <div class="info-row" style="border-bottom:none; font-size:1.05rem;">
-          <span class="info-label"><strong>Total</strong></span>
-          <span class="info-value" style="color:var(--accent)"><strong>{{ "{:,}".format(price) }} FCFA</strong></span>
+        <div class="flex justify-between text-base font-bold text-gray-900 pt-2 border-t border-gray-200">
+          <span>Total</span>
+          <span class="text-indigo-600">{{ "{:,}".format(price) }} FCFA</span>
         </div>
       </div>
 
-      <button type="submit" class="btn btn-primary" id="submitBtn">
-        🔒 Payer maintenant
+      <button type="submit" id="submitBtn"
+              class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium py-3 px-4 rounded-xl shadow-md hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition flex items-center justify-center gap-2">
+        <span>🔒 Payer maintenant</span>
       </button>
 
     </form>
-
   </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
+  // Loading state visual feedback on form submit
   document.getElementById('checkoutForm').addEventListener('submit', function(e) {
     const btn = document.getElementById('submitBtn');
-    btn.textContent = '⏳ Redirection vers le paiement…';
+    btn.innerHTML = `
+      <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      <span>Redirection vers le paiement…</span>
+    `;
     btn.disabled = true;
   });
 
-  // Validate phone format
+  // Strict digits-only enforcement for phone input
   document.getElementById('phone').addEventListener('input', function() {
     this.value = this.value.replace(/[^\d]/g, '');
   });

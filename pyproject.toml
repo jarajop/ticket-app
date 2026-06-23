@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+
+name = "fastapi-app"
+version = "0.1.0"
+description = "A high-performance FastAPI backend application"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Cheikh Sadibou SIDIBE", email = "sendev1499@gmail.com" }
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Framework :: FastAPI",
+    "Operating System :: OS Independent",
+]
+
+# Core production dependencies
+dependencies = [
+    "fastapi[standard]",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic[email]>=2.7.0",
+    "jinja2",
+    "python-multipart",
+    "qrcode[pil]",
+    "reportlab",
+    "python-dotenv",
+    "httpx",
+    "sqlmodel",
+    "sqlalchemy",
+    "psycopg2-binary",
+    "asyncpg",
+    "weasyprint",
+    "pydantic",
+    "email-validator",
+    "resend"
+
+
+]
+
+# Development & Testing tools
+[project.optional-dependencies]
+dev = [
+    "fastapi[standard]",
+    "uvicorn[standard]",
+    "jinja2",
+    "python-multipart",
+    "httpx",
+    "qrcode[pil]",
+    "reportlab",
+    "python-dotenv"
+]
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

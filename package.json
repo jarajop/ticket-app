@@ -1,0 +1,27 @@
+{
+  "name": "ticket_app",
+  "version": "1.0.0",
+  "description": "Application de vente de billets avec paiement Wave & Orange Money via **Intech API V2**.",
+  "main": "index.js",
+  "scripts": {
+      "tailwind:watch": "npx tailwindcss -i ./src/input.css -o .templates/static/css/dist.css --watch"
+
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itashiUchiha/ticket_app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/itashiUchiha/ticket_app/issues"
+  },
+  "homepage": "https://github.com/itashiUchiha/ticket_app#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.1",
+    "tailwindcss": "^4.3.1"
+  }
+
+}
