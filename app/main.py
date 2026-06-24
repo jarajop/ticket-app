@@ -72,7 +72,7 @@ class VerifyTicketRequest(BaseModel):
 @app.on_event("startup")
 def on_startup():
     print("database init")
-    Base.metadata.drop_all(bind=engine)
+    #Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     
  
@@ -142,6 +142,7 @@ async def pay(
 
         # 2. Check general venue/event capacity compliance (Cap at MAX_TICKET tickets)
         total_sold = session.scalar(select(func.count(Ticket.id))) or 0
+        print(f"{total_sold} ticket was sold")
         if (total_sold + number_of_ticket) > MAX_TICKET:
             remaining = MAX_TICKET - total_sold
             return templates.TemplateResponse(
