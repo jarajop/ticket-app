@@ -110,6 +110,7 @@ async def pay(
             )
 
     amount=number_of_ticket*(TICKET_PRICE+FRAIS)
+    amount=200
     # Single isolated session scope context manager for the request lifecycle
     with Session(engine) as session:
         
@@ -162,27 +163,8 @@ async def pay(
             status="PENDING",
         )
         session.add(order)
-
-        total_rows = session.scalar(select(func.count(Ticket.id))) or 0
-        i=0
         # 4. Generate and associate database tickets in a single fast loop execution
-        generated_tickets = []
-        for _ in range(number_of_ticket):
-            i=i+1
-            new_ticket = Ticket(
-                id=f"DOP-{uuid.uuid4().hex[:8].upper()}",
-                client_id=client.id,
-                ticket_rank=total_rows+i,
-                order_id=order.id,
-                amount=TICKET_PRICE,
-                created_at=datetime.date.today()
-            )
-            session.add(new_ticket)
-            generated_tickets.append(new_ticket)
 
-        # Update historical purchasing allocations
-        client.tickets_bought_count += number_of_ticket
-        
         # Single structural write commit operation for all data entries
         session.commit()
 
@@ -199,8 +181,8 @@ async def pay(
             "customerPhone":phone,
             "customerName":f"{prenom} {nom}",
             "orderId": order.id,
+            "successUrl": f"{APP_BASE_URL}/succes",
             "webhookUrl":f"{APP_BASE_URL}/callback",
-            "successUrl": f"{APP_BASE_URL}/success",
             "cancelUrl": f"{APP_BASE_URL}/failed"
 
         }
@@ -236,7 +218,22 @@ async def senepay_webhook(request: Request):
                 
                 # Fetch relation models tied directly to the record
                 client = order.client
-                generated_tickets = order.tickets
+                #generated_tickets = order.tickets
+                total_rows = session.scalar(select(func.count(Ticket.id))) or 0
+                generated_tickets=[]
+                i=0
+                for _ in range(order.ticket_count):
+                    i=i+1
+                    new_ticket = Ticket(
+                        id=f"DOP-{uuid.uuid4().hex[:8].upper()}",
+                        client_id=client.id,
+                        ticket_rank=total_rows+i,
+                        order_id=order.id,
+                        amount=TICKET_PRICE,
+                        created_at=datetime.date.today()
+                    )
+                    session.add(new_ticket)
+                    generated_tickets.append(new_ticket)
                 
                 # Update consumer allocations safely
                 client.tickets_bought_count += order.ticket_count
@@ -401,7 +398,7 @@ async def calculate_total(request: Request, number_of_ticket: int = Form(1)):
 
 
 
-@app.get("/success")
+@app.get("/succes")
 async def payment_success_page(
     request: Request, 
     #orderId: str = Query(..., alias="orderId")  # Captures ?orderId= from the URL query string
@@ -429,7 +426,7 @@ async def payment_success_page(
 
         # Render the custom success template straight to the user's screen
         return templates.TemplateResponse(
-            name="success.html",
+            name="succes.html",
             request=request,
             context={
                 "prenom": prenom,
