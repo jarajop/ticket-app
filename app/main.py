@@ -72,7 +72,7 @@ class VerifyTicketRequest(BaseModel):
 def on_startup():
     print("database init")
     #Base.metadata.drop_all(bind=engine)
-    #Base.metadata.create_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
     
 
 @app.get("/",response_class=HTMLResponse)
