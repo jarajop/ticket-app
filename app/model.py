@@ -37,11 +37,11 @@ class Order(Base):
 class Ticket(Base):
     __tablename__ = "tickets"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(String, primary_key=True, index=True)
     client_id = Column(String, ForeignKey("clients.id"), index=True) # Fixed ForeignKey syntax
     order_id = Column(String, ForeignKey("orders.id"), index=True)   # Fixed ForeignKey syntax
-    amount = Column(Integer, nullable=False,default=200)
-    
+    amount = Column(Integer, nullable=False,default=2000)
+    ticket_rank=Column(Integer,index=True)
     created_at = Column(DateTime, default=datetime.date.today)
     sent_at = Column(DateTime, nullable=True)
     used_at = Column(DateTime, nullable=True)                          

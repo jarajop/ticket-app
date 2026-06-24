@@ -44,8 +44,9 @@ async def process_ticket_delivery(client: Client, tickets: list, qrcode_secret: 
     
     # Render each individual unique database ticket
     for ticket in tickets:
-        formatted_number = f"N°{ticket.id:04d}"
-        pdf_bytes = render_ticket_pdf(ticket, formatted_number, qrcode_secret)
+        code_ticket = f"N°{ticket.id}" 
+        ticket_rank=f"N°{ticket.ticket_rank:04d}" 
+        pdf_bytes = render_ticket_pdf(ticket=ticket, code_ticket=code_ticket,ticket_rank=ticket_rank, qrcode_secret=qrcode_secret)
         pdf_bytes_list.append(pdf_bytes)
 
     # Contextually populate variables into the template dynamically
@@ -59,6 +60,7 @@ async def process_ticket_delivery(client: Client, tickets: list, qrcode_secret: 
         to_email=client.email,
         subject=EMAIL_SUBJECT,
         html_body=html_body,
+        tickets=tickets,
         pdf_files=pdf_bytes_list
     )
 

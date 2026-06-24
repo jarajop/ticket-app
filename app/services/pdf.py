@@ -42,7 +42,7 @@ def _logo_data_uri() -> str:
     return f"data:image/png;base64,{b64}"
 
 
-def render_ticket_pdf(ticket, number_format:str, qrcode_secret: str) -> bytes:
+def render_ticket_pdf(ticket, code_ticket:str, ticket_rank:str, qrcode_secret: str) -> bytes:
     """Render a single ticket (Ticket row -> PDF bytes)."""
     qr_payload = build_qr_payload(
         numero=ticket.id, nom=ticket.client.prenom, prenom=ticket.client.nom, secret=qrcode_secret
@@ -54,7 +54,8 @@ def render_ticket_pdf(ticket, number_format:str, qrcode_secret: str) -> bytes:
     html_content = template.render(
         prenom=ticket.client.prenom,
         nom= ticket.client.nom,
-        numero_format=number_format,
+        code_ticket=code_ticket,
+        ticket_rank=ticket_rank,
         logo_src=_logo_data_uri(),
         qr_src=qr_src,
     )

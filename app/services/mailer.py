@@ -20,7 +20,7 @@ APP_PASSWORD=os.getenv("APP_PASSWORD")
 
 
 
-async def send_pdf_email(to_email: str, subject: str, html_body: str, pdf_files: list):
+async def send_pdf_email(to_email: str, subject: str, html_body: str, tickets:[], pdf_files: list):
     sender_email = "cenn926@gmail.com"
     # CRITICAL: Use an environment variable for this in production!
      
@@ -35,8 +35,8 @@ async def send_pdf_email(to_email: str, subject: str, html_body: str, pdf_files:
     msg_body.attach(MIMEText(html_body, "html"))
     msg.attach(msg_body)
     # Attach the HTML payload
-    for index, pdf_bytes in enumerate(pdf_files, start=1):
-        filename = f"billet_{index:04d}.pdf"
+    for pdf_bytes,ticket in zip(pdf_files, tickets):
+        filename = f"billet_{ticket.ticket_rank:04d}.pdf"
         # MIMEApplication safely packages the raw bytes natively
         part = MIMEApplication(pdf_bytes, _subtype="pdf")
         part.add_header("Content-Disposition", "attachment", filename=filename)

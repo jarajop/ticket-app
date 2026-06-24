@@ -41,12 +41,13 @@ SENEPAY_API_KEY  = os.getenv("SENEPAY_API_KEY", "VOTRE_CLE_API")
 print(SENEPAY_API_KEY)
 SENEPAY_BASE_URL=os.getenv("SENEPAY_BASE_URL")
 SENEPAY_API_SECRET=os.getenv("SENEPAY_API_SECRET", "secret ket")
-MAX_TICKET=os.getenv("MAX_TICKET",250)
-MAX_TICKET=int(MAX_TICKET)
+MAX_TICKET=int(os.getenv("MAX_TICKET",250))
+FRAIS=int(os.getenv("FRAIS",250))
 #print(MAX_TICKET)
 
 APP_BASE_URL    = os.getenv("APP_BASE_URL", "http://localhost:8000")   # ton domaine en prod
 TICKET_PRICE    = int(os.getenv("TICKET_PRICE", "100"))               # FCFA
+print(TICKET_PRICE)
 TICKET_EVENT    = os.getenv("TICKET_EVENT", "Événement - Dakar 2025")
 QRCODE_SECRET   =os.getenv("QRCODE_SECRET")
 
@@ -74,7 +75,7 @@ def on_startup():
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     
-
+ 
 @app.get("/",response_class=HTMLResponse)
 def read_root(request:Request):
     return templates.TemplateResponse(
@@ -94,15 +95,21 @@ async def pay(
     email: str = Form(...),
     phone1: str = Form(...),
     countryCode: str = Form(...),
-
     number_of_ticket: int = Form(...)
 ):
     phone = f"{countryCode}{phone1}"
     
     # Enforce safe upper thresholds per request
     if number_of_ticket < 1 or number_of_ticket > 10:
-        raise HTTPException(status_code=400, detail="Vous pouvez acheter entre 1 et 10 tickets maximum.")
+        return templates.TemplateResponse(
+                name="error.html",
+                request=request,
+                context={
+                    "message": f"Action refusée. Vous ne  pouvez  qu'acheter entre 1 et 10 tickets maximum"
+                }
+            )
 
+    amount=number_of_ticket*(TICKET_PRICE+FRAIS)
     # Single isolated session scope context manager for the request lifecycle
     with Session(engine) as session:
         
@@ -162,8 +169,9 @@ async def pay(
         for _ in range(number_of_ticket):
             i=i+1
             new_ticket = Ticket(
-                id=total_rows+i,
+                id=f"DOP-{uuid.uuid4().hex[:8].upper()}",
                 client_id=client.id,
+                ticket_rank=total_rows+i,
                 order_id=order.id,
                 amount=TICKET_PRICE,
                 created_at=datetime.date.today()
@@ -183,7 +191,7 @@ async def pay(
         "X-Api-Secret": SENEPAY_API_SECRET,
         }   
         payload={
-            "amount": TICKET_PRICE,
+            "amount": amount,
             "currency": "XOF",
             "countryCode": "SN",
             "operator": "wave",
@@ -371,7 +379,8 @@ async def send_ticket_to_mail(ticket_payload: TicketInterface):
 async def calculate_total(request: Request, number_of_ticket: int = Form(1)):
     # Safely constrain the quantity
     quantity = max(1, min(number_of_ticket, 10))
-    total_price = quantity * TICKET_PRICE
+    frais=quantity * FRAIS
+    total_price = quantity * (TICKET_PRICE+FRAIS)
     
     # Return just the raw HTML fragment that replaces the target element
     return f"""
@@ -381,7 +390,7 @@ async def calculate_total(request: Request, number_of_ticket: int = Form(1)):
     </div>
     <div class="flex justify-between text-sm text-gray-600">
       <span>Frais</span>
-      <span class="text-green-600 font-medium">0 FCFA</span>
+      <span class="text-green-600 font-medium">{frais} FCFA</span>
     </div>
     <div class="flex justify-between text-base font-bold text-gray-900 pt-2 border-t border-gray-200">
       <span>Total</span>
