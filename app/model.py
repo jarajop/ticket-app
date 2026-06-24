@@ -1,5 +1,5 @@
 import datetime
-from sqlalchemy import Column, Integer, String, Date, ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from .database import Base
@@ -42,9 +42,9 @@ class Ticket(Base):
     order_id = Column(String, ForeignKey("orders.id"), index=True)   # Fixed ForeignKey syntax
     amount = Column(Integer, nullable=False,default=200)
     
-    created_at = Column(Date, default=datetime.date.today)
-    sent_at = Column(Date, nullable=True)
-    used_at = Column(Date, nullable=True)                          
+    created_at = Column(DateTime, default=datetime.date.today)
+    sent_at = Column(DateTime, nullable=True)
+    used_at = Column(DateTime, nullable=True)                          
     # Relationships
     client = relationship("Client", back_populates="tickets")
     order = relationship("Order", back_populates="tickets")

@@ -71,7 +71,7 @@ class VerifyTicketRequest(BaseModel):
 @app.on_event("startup")
 def on_startup():
     print("database init")
-    #Base.metadata.drop_all(bind=engine)
+    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     
 
@@ -92,10 +92,12 @@ async def pay(
     prenom: str = Form(...),
     nom: str = Form(...),
     email: str = Form(...),
-    phone: str = Form(...),
+    phone1: str = Form(...),
+    countryCode: str = Form(...),
+
     number_of_ticket: int = Form(...)
 ):
-    full_name = f"{prenom} {nom}"
+    phone = f"{countryCode}{phone1}"
     
     # Enforce safe upper thresholds per request
     if number_of_ticket < 1 or number_of_ticket > 10:
@@ -240,11 +242,11 @@ async def senepay_webhook(request: Request):
                                 
                 # 🚀 3. Third Phase: If the email sends without errors, mark all tickets as SENT
                 print(f"Email successfully delivered. Marking tickets as sent...")
-                for ticket in db_order.tickets:
-                    ticket.sent_at = datetime.now()  # Logs the successful sending date
+                for ticket in order.tickets:
+                    ticket.sent_at = datetime.datetime.now()  # Logs the successful sending date
     
                 # Commit the sent_at timestamp variables to the database
-                delivery_session.commit()
+                session.commit()
                 print(f"Order {order_id} fully complete. All matching tickets marked as sent.")
 
             else:
