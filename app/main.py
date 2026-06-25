@@ -110,7 +110,6 @@ async def pay(
             )
 
     amount=number_of_ticket*(TICKET_PRICE+FRAIS)
-    amount=200
     # Single isolated session scope context manager for the request lifecycle
     with Session(engine) as session:
         
@@ -181,12 +180,11 @@ async def pay(
             "customerPhone":phone,
             "customerName":f"{prenom} {nom}",
             "orderId": order.id,
-            "successUrl": f"{APP_BASE_URL}/succes",
+            "returnUrl": f"{APP_BASE_URL}/success?orderId={order.id}",
             "webhookUrl":f"{APP_BASE_URL}/callback",
-            "cancelUrl": f"{APP_BASE_URL}/failed"
+            "s": f"{APP_BASE_URL}/failed"
 
         }
-
 
         # Trigger delivery processing pipelines asynchronously
         #await process_ticket_delivery(client, generated_tickets, QRCODE_SECRET)
@@ -398,15 +396,16 @@ async def calculate_total(request: Request, number_of_ticket: int = Form(1)):
 
 
 
-@app.get("/succes")
+@app.get("/success")
 async def payment_success_page(
     request: Request, 
-    #orderId: str = Query(..., alias="orderId")  # Captures ?orderId= from the URL query string
+    orderId: str = Query(..., alias="orderId")  # Captures ?orderId= from the URL query string
 ):
     """
     Renders the beautiful final confirmation screen to the user 
     after they return from the SenePay gateway interface.
     """
+  
     with Session(engine) as session:
         # Fetch the order from the database using the ID returned by SenePay
         order = session.get(Order, orderId)
