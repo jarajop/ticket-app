@@ -42,7 +42,9 @@ print(SENEPAY_API_KEY)
 SENEPAY_BASE_URL=os.getenv("SENEPAY_BASE_URL")
 SENEPAY_API_SECRET=os.getenv("SENEPAY_API_SECRET", "secret ket")
 MAX_TICKET=int(os.getenv("MAX_TICKET",250))
-FRAIS=int(os.getenv("FRAIS",250))
+MAX_TO_BUY=int(os.getenv("MAX_TO_BUY",15))
+
+FRAIS=int(os.getenv("FRAIS",300))
 #print(MAX_TICKET)
 
 APP_BASE_URL    = os.getenv("APP_BASE_URL", "http://localhost:8000")   # ton domaine en prod
@@ -100,16 +102,21 @@ async def pay(
     phone = f"{countryCode}{phone1}"
     
     # Enforce safe upper thresholds per request
-    if number_of_ticket < 1 or number_of_ticket > 10:
+    if number_of_ticket < 1 or number_of_ticket > :
         return templates.TemplateResponse(
                 name="error.html",
                 request=request,
                 context={
                     "message": f"Action refusée. Vous ne  pouvez  qu'acheter entre 1 et 10 tickets maximum"
                 }
-            )
+            )        
+     if number_of_ticket > 5:
+        FRAIS=100
 
     amount=number_of_ticket*(TICKET_PRICE+FRAIS)
+
+
+    #amount=200
     # Single isolated session scope context manager for the request lifecycle
     with Session(engine) as session:
         
@@ -119,12 +126,12 @@ async def pay(
         
         if client:
             # Check ticket ceiling limitations for returning consumers
-            if (client.tickets_bought_count + number_of_ticket) > 10:
+            if (client.tickets_bought_count + number_of_ticket) > MAX_TO_BUY:
                 return templates.TemplateResponse(
                 name="error.html",
                 request=request,
                 context={
-                    "message": f"Action refusée. Vous possédez déjà {client.tickets_bought_count} tickets. Le maximum autorisé est 10."
+                    "message": f"Action refusée. Vous possédez déjà {client.tickets_bought_count} tickets. Le maximum autorisé est {MAX_TO_BUY}."
                 }
             )
         else:
@@ -374,7 +381,7 @@ async def send_ticket_to_mail(ticket_payload: TicketInterface):
 @app.post("/calculate-total", response_class=HTMLResponse)
 async def calculate_total(request: Request, number_of_ticket: int = Form(1)):
     # Safely constrain the quantity
-    quantity = max(1, min(number_of_ticket, 10))
+    quantity = max(1, min(number_of_ticket, MAX_TO_BUY))
     frais=quantity * FRAIS
     total_price = quantity * (TICKET_PRICE+FRAIS)
     
