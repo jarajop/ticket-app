@@ -85,7 +85,9 @@ def read_root(request:Request):
         request=request,
         context={
         "event":"TICKET_APP",
-        "price":TICKET_PRICE
+        "price":TICKET_PRICE,
+        "total_price":TICKET_PRICE+FRAIS,
+        "MAX_TO_BUY":MAX_TO_BUY
         })
 
 
@@ -102,18 +104,20 @@ async def pay(
     phone = f"{countryCode}{phone1}"
     
     # Enforce safe upper thresholds per request
-    if number_of_ticket < 1 or number_of_ticket > :
+    if number_of_ticket < 1 or number_of_ticket > MAX_TO_BUY:
         return templates.TemplateResponse(
                 name="error.html",
                 request=request,
                 context={
-                    "message": f"Action refusée. Vous ne  pouvez  qu'acheter entre 1 et 10 tickets maximum"
+                    "message": f"Action refusée. Vous ne  pouvez  qu'acheter entre 1 et 15 tickets maximum"
                 }
-            )        
-     if number_of_ticket > 5:
-        FRAIS=100
+            ) 
 
-    amount=number_of_ticket*(TICKET_PRICE+FRAIS)
+    frais=FRAIS       
+    if number_of_ticket > 5:
+        frais=100
+
+    amount=number_of_ticket*(TICKET_PRICE+frais)
 
 
     #amount=200
@@ -189,7 +193,7 @@ async def pay(
             "orderId": order.id,
             "returnUrl": f"{APP_BASE_URL}/success?orderId={order.id}",
             "webhookUrl":f"{APP_BASE_URL}/callback",
-            "s": f"{APP_BASE_URL}/failed"
+            "cancelUrl": f"{APP_BASE_URL}/failed"
 
         }
 
@@ -381,9 +385,13 @@ async def send_ticket_to_mail(ticket_payload: TicketInterface):
 @app.post("/calculate-total", response_class=HTMLResponse)
 async def calculate_total(request: Request, number_of_ticket: int = Form(1)):
     # Safely constrain the quantity
+    frais=FRAIS
+    if number_of_ticket >=5:
+        frais=100
     quantity = max(1, min(number_of_ticket, MAX_TO_BUY))
-    frais=quantity * FRAIS
-    total_price = quantity * (TICKET_PRICE+FRAIS)
+    frais_total=quantity * frais
+    total_price = quantity * (TICKET_PRICE+frais)
+    #print(total_price)
     
     # Return just the raw HTML fragment that replaces the target element
     return f"""
@@ -393,7 +401,7 @@ async def calculate_total(request: Request, number_of_ticket: int = Form(1)):
     </div>
     <div class="flex justify-between text-sm text-gray-600">
       <span>Frais</span>
-      <span class="text-green-600 font-medium">{frais} FCFA</span>
+      <span class="text-green-600 font-medium">{frais_total} FCFA</span>
     </div>
     <div class="flex justify-between text-base font-bold text-gray-900 pt-2 border-t border-gray-200">
       <span>Total</span>
