@@ -114,7 +114,7 @@ async def pay(
             ) 
 
     frais=FRAIS       
-    if number_of_ticket > 5:
+    if number_of_ticket >=5:
         frais=100
 
     amount=number_of_ticket*(TICKET_PRICE+frais)
