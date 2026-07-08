@@ -1,4 +1,5 @@
 from pydantic import BaseModel, EmailStr
+from typing import Dict, List, Optional
 
 
 class TicketInterface(BaseModel):
@@ -17,4 +18,10 @@ class ClientInterface(BaseModel):
 class VerifyTicketRequest(BaseModel):
     qr_data: str
 
+class BypassEmail(BaseModel):
+    email:EmailStr
+    number_ticket:int
+
+class BypassConfig(BaseModel):
+    ticket_bypasses:List[BypassEmail]=[]
 

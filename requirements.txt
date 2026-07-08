@@ -9,5 +9,5 @@ python-dotenv
 sqlmodel
 weasyprint
 pydantic
-
+pyyaml
 psycopg2-binary

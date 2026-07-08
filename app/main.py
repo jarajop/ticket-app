@@ -10,6 +10,7 @@ from .database import Base, engine
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
 from fastapi import Query
+import yaml
 
 from dotenv import load_dotenv
 from httpx import Headers
@@ -20,6 +21,9 @@ from .model import Client, Order, Ticket  # Assuming standard pathing
 
 from .services.qr import verify_qr_payload
 from .services.ticket_service import create_and_send_ticket,process_ticket_delivery
+
+from .interfaces.interface import BypassEmail,BypassConfig
+from .services.bypass import get_ticket_bypass_dict,update_bypass_yaml
 
 import uuid
 
@@ -69,12 +73,13 @@ class ClientInterface(BaseModel):
 
 class VerifyTicketRequest(BaseModel):
     qr_data: str
+    
+#Base.metadata.drop_all(bind=engine)
 
 
 @app.on_event("startup")
 def on_startup():
     print("database init")
-    #Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     
  
@@ -196,12 +201,49 @@ async def pay(
             "cancelUrl": f"{APP_BASE_URL}/failed"
 
         }
+        # get the yaml file and transform to dict
 
-        # Trigger delivery processing pipelines asynchronously
-        #await process_ticket_delivery(client, generated_tickets, QRCODE_SECRET)
-        return await send_order(headers,payload,order.id)
+        bypass_dict=get_ticket_bypass_dict()
+        #print(bypass_dict)
 
-   
+
+        if email in bypass_dict:
+            allow_ticket=bypass_dict[email]
+            
+            if number_of_ticket > allow_ticket:
+                return templates.TemplateResponse(
+                    name="error.html",
+                    request=request,
+                    context={
+                        "message":f" le nombre de ticket maximum allouer est {allow_ticket}"
+                    }
+                )
+
+            await bypass_webhook(order.id)
+            #update the yaml file 
+
+            update_bypass_yaml(email,number_of_ticket)
+
+            # Render the custom success template straight to the user's screen
+            return templates.TemplateResponse(
+                name="succes.html",
+                request=request,
+                context={
+                    "prenom": prenom,
+                    "nom": nom,
+                    "email": client.email if client else "",
+                    "ticket_count": order.ticket_count,
+                    "order_id": order.id
+                }
+            )
+
+
+
+    # Trigger delivery processing pipelines asynchronously
+    #await process_ticket_delivery(client, generated_tickets, QRCODE_SECRET)
+    return await send_order(headers,payload,order.id)
+
+
 
 @app.post("/callback")
 async def senepay_webhook(request: Request):
@@ -477,4 +519,56 @@ async def payment_failed_page(
                 request=request,
                 context={"message": "la command n'est pas passer"}
     )
-                    
+
+
+async def bypass_webhook(order_id:str):
+  
+    with Session(engine) as session:
+        # Query order along with its relations via database context lookup
+        order = session.get(Order, order_id)
+        
+        if order and order.status != "Completed":
+            # Update status checks safely
+            order.status = "Completed"
+            order.detail_response_order = {"message":"ce billet a été générer sans payer","cause":"bad email apres avoir payer"}
+            
+            # Fetch relation models tied directly to the record
+            client = order.client
+            #generated_tickets = order.tickets
+            total_rows = session.scalar(select(func.count(Ticket.id))) or 0
+            generated_tickets=[]
+            i=0
+            for _ in range(order.ticket_count):
+                i=i+1
+                new_ticket = Ticket(
+                    id=f"DOP-{uuid.uuid4().hex[:8].upper()}",
+                    client_id=client.id,
+                    ticket_rank=total_rows+i,
+                    order_id=order.id,
+                    amount=TICKET_PRICE,
+                    created_at=datetime.date.today()
+                )
+                session.add(new_ticket)
+                generated_tickets.append(new_ticket)
+            
+            # Update consumer allocations safely
+            client.tickets_bought_count += order.ticket_count
+            session.commit()
+
+            print(f"Order {order_id} successfully paid. Dispatched ticket processing.")
+            
+            # Trigger background PDF compiling and delivery tracking pipelines
+            await process_ticket_delivery(client, generated_tickets, QRCODE_SECRET)
+
+            # Reload the order components inside a clean session scope
+                            
+            # 🚀 3. Third Phase: If the email sends without errors, mark all tickets as SENT
+            print(f"Email successfully delivered. Marking tickets as sent...")
+            for ticket in order.tickets:
+                ticket.sent_at = datetime.datetime.now()  # Logs the successful sending date
+
+            # Commit the sent_at timestamp variables to the database
+            session.commit()
+            print(f"Order {order_id} fully complete. All matching tickets marked as sent.")
+
+    # Always return an HTTP 200 OK back to SenePay so their system ceases retries                    
