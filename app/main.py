@@ -132,8 +132,12 @@ async def pay(
         # 1. Check if the Client already exists
         stmt = select(Client).where(Client.phone == phone)
         client = session.scalars(stmt).one_or_none()
+
         
         if client:
+
+            if client.email!=email:
+                client.email=email
             # Check ticket ceiling limitations for returning consumers
             if (client.tickets_bought_count + number_of_ticket) > MAX_TO_BUY:
                 return templates.TemplateResponse(
@@ -236,8 +240,6 @@ async def pay(
                     "order_id": order.id
                 }
             )
-
-
 
     # Trigger delivery processing pipelines asynchronously
     #await process_ticket_delivery(client, generated_tickets, QRCODE_SECRET)
