@@ -1,10 +1,14 @@
 ticket_bypasses:
 - email: jordaneofounda3@gmail.com
-  number_ticket: 2
+  number_ticket: 0
 - email: melisanguita@gmail.com
-  number_ticket: 1
+  number_ticket: 0
 - email: ruthbruyanne@gmail.com
   number_ticket: 0
 - email: estellenandi@gmail.com
+  number_ticket: 0
+- email: alhadjimohammednasser@esp.sn # celui la avait deja acheter en direct 
+  number_ticket: 1
+- email: conderahmane@gmail.com # celui la est gratuit
   number_ticket: 1
 
