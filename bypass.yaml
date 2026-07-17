@@ -7,8 +7,10 @@ ticket_bypasses:
   number_ticket: 0
 - email: estellenandi@gmail.com
   number_ticket: 0
-- email: alhadjimohammednasser@esp.sn # celui la avait deja acheter en direct 
-  number_ticket: 1
+- email: alhadjimohammednasser@esp.sn # celui la est gratuit
+  number_ticket: 0
 - email: conderahmane@gmail.com # celui la est gratuit
+  number_ticket: 0
+- email: kenelle2003@gmail.com  # celui la est gratuit
   number_ticket: 1
 
