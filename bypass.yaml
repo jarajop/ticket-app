@@ -12,5 +12,9 @@ ticket_bypasses:
 - email: conderahmane@gmail.com # celui la est gratuit
   number_ticket: 0
 - email: kenelle2003@gmail.com  # celui la est gratuit
-  number_ticket: 1
+  number_ticket: 0
+- email: yapendegracia@gmail.com  # celui la est gratuit
+  number_ticket: 2
+
+
 
