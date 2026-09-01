@@ -7,10 +7,8 @@ import os
 
 load_dotenv()
 
-NEON_DATABASE_URL= os.getenv("NEON_DATABASE_URL") 
 DATABASE_URL=os.getenv("DATABASE_URL")
-print(NEON_DATABASE_URL)
-url=NEON_DATABASE_URL or DATABASE_URL
+url= DATABASE_URL # or NEON_DATABASE_URL
 engine = create_engine(
     url,
     pool_pre_ping=True,      # Pessimistic disconnect handling: tests connection before running SQL
@@ -19,7 +17,7 @@ engine = create_engine(
     max_overflow=10          # Number of temporary connections allowed during high traffic spikes
 
 )
-
+print("connection established")
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()

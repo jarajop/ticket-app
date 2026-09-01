@@ -2,7 +2,7 @@ from fastapi import FastAPI,Request,Form,HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from pathlib import Path
-from fastapi.responses import RedirectResponse  # 👈 Add this import at the top
+from fastapi.responses import RedirectResponse  #  Add this import at the top
 import os
 import httpx
 import datetime
