@@ -3,6 +3,7 @@ from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from .database import Base
+import uuid
 
 
 class Event(Base):
@@ -19,8 +20,8 @@ class Event(Base):
     end_date=Column(DateTime,nullable=False)
 
     #relationship
-    orders= relationship("Order",back_populates="events")
-    tickets= relationship("Ticket",back_populates="events")
+    orders= relationship("Order",back_populates="event")
+    tickets= relationship("Ticket",back_populates="event")
 
 
 class Client(Base):
@@ -53,7 +54,7 @@ class Order(Base):
 
     # Relationships
     client = relationship("Client", back_populates="orders")
-    tickets = relationship("Ticket", back_populates="orders")
+    tickets = relationship("Ticket", back_populates="order")
     event= relationship("Event",back_populates="orders")
 
 

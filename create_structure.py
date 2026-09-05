@@ -2,10 +2,12 @@ from pathlib import Path
 
 
 folders = {
-    "users": "user",
-    "payments": "payment",
-    "tickets": "ticket",
-    "orders": "order",
+    #"users": "user",
+    #"payments": "payment",
+    #"tickets": "ticket",
+    #"orders": "order",
+    "events": "event",
+
 }
 
 files = [
