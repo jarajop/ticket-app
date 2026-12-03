@@ -9,7 +9,7 @@ import os
 from .mailer import send_pdf_email
 from .pdf import render_ticket_pdf
 from ..interfaces.interface import TicketInterface
-from ..database import Base, engine
+from ..database import engine
 from sqlalchemy.orm import Session
 from dotenv import load_dotenv
 

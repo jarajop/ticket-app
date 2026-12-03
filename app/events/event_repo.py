@@ -1,7 +1,7 @@
 
 from sqlalchemy.orm import Session
 from sqlalchemy import select 
-from app.events.event_interface import EventInterface
+from app.events.event_interface import CreateEvent
 from app.database import get_db , engine
 from app.model  import Event
 from sqlalchemy.orm import Session
@@ -15,7 +15,7 @@ class EventRepo:
         smt=select(Event)
         return self.session.scalars(smt).all()
 
-    def createOne(self,event:EventInterface):
+    def createOne(self,event:CreateEvent):
         event_one=Event(
             name=event.name,
             owner_name= event.owner_name,
@@ -36,7 +36,7 @@ session=Session(engine)
 eventRepo=EventRepo(session)
 events=eventRepo.getAll()
 
-one_event = EventInterface(
+one_event = CreateEvent(
     name="brunch1",
     owner_name="cheikh",
     owner_email="cheikh@gmail.com",

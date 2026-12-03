@@ -1,8 +1,5 @@
-from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlmodel import create_engine, Session
 from dotenv import load_dotenv
-
 import os 
 
 load_dotenv()
@@ -16,15 +13,11 @@ engine = create_engine(
     pool_size=5,             # Number of permanent connections to keep open
     max_overflow=10          # Number of temporary connections allowed during high traffic spikes
 
-)
+) # engine is for keeping the connection
 print("connection established")
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-Base = declarative_base()
 
 def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+    with Session(engine) as session:
+        yield session
+ 

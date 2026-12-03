@@ -6,32 +6,43 @@ from fastapi.responses import RedirectResponse  #  Add this import at the top
 import os
 import httpx
 import datetime
-from .database import Base, engine
+
+from app.reservations.reservation_interface import PaymentDto
+from .database import  engine
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
 from fastapi import Query
 import yaml
-
 from dotenv import load_dotenv
 from httpx import Headers
 from pydantic import BaseModel, EmailStr
 from fastapi.staticfiles import StaticFiles
-from .model import Client, Order, Ticket  # Assuming standard pathing
+from .model import Event ,Client, Order, Ticket  # Assuming standard pathing
 
-
+from fastapi.middleware.cors import CORSMiddleware
 from .services.qr import verify_qr_payload
 from .services.ticket_service import create_and_send_ticket,process_ticket_delivery
 
 from .interfaces.interface import BypassEmail,BypassConfig
 from .services.bypass import get_ticket_bypass_dict,update_bypass_yaml
-
+from sqlmodel import SQLModel
 import uuid
-
+from app.events.event_controllers_api import router as event_router
+from app.reservations.reservation_controllers  import router as reservation_router
 load_dotenv()
 
 
 app= FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 session = Session(engine)
+app.include_router(event_router)
+app.include_router(reservation_router)
 
 app.mount("/static", StaticFiles(directory="templates/static"), name="static")
 
@@ -80,9 +91,8 @@ class VerifyTicketRequest(BaseModel):
 @app.on_event("startup")
 def on_startup():
     print("database init")
-    Base.metadata.drop_all(bind=engine)
-
-    Base.metadata.create_all(bind=engine)
+    #SQLModel.metadata.drop_all(bind=engine)
+    #SQLModel.metadata.create_all(bind=engine)
     
  
 @app.get("/",response_class=HTMLResponse)
@@ -384,7 +394,7 @@ async def senepay_webhook(request: Request):
     # Always return a 200 OK wrapper response back to SenePay
     return {"status": "received"}
 
-async def send_order(headers: dict, payload: dict, order_id: str) -> RedirectResponse:
+async def send_order(headers: dict, payload: PaymentDto) -> RedirectResponse:
     """
     Dispatches the initialization request to SenePay, logs the response payload,
     and returns a browser redirection directive.
@@ -392,7 +402,7 @@ async def send_order(headers: dict, payload: dict, order_id: str) -> RedirectRes
     async with httpx.AsyncClient(timeout=30.0) as client:
         try:
             # Send payload to SenePay API endpoint
-            resp = await client.post(SENEPAY_BASE_URL, headers=headers, json=payload)
+            resp = await client.post(PAYMENT_APP_BASE_URL, headers=headers, json=payload)
             resp.raise_for_status()
             data = resp.json()
 
