@@ -1,14 +1,14 @@
 from fastapi import HTTPException, status
 from fastapi.responses import RedirectResponse
 import httpx
-from sqlmodel import col, select, func
+from sqlmodel import UUID, col, select, func
 import uuid
 
 from sqlmodel import Session
 
 from app.model import Ticket
-from app.reservations.reservation_interface import Reservation, PaymentMethod, ReservationMethod,PaymentDto
-from app.model import Event ,Client, Order, Ticket  # Assuming standard pathing
+from app.reservations.reservation_interface import ReservationDto, ReservationMethod,PaymentDto
+from app.model import Event ,Client, Reservation, Ticket  # Assuming standard pathing
 
 import os
 
@@ -26,7 +26,7 @@ FRONT_URL = "http://localhost:4200"            # must be reachable by the custom
 PUBLIC_API_URL = "https://abc123.ngrok.app"  # public HTTPS URL of this FastAPI
 PAYMENT_URL = "http://localhost:8080/payment/merchantCashIn"
 
-async def create_reservation(reservation:Reservation,session:Session):
+async def create_reservation(reservation:ReservationDto,session:Session):
     # get the event
     event = session.get(Event,reservation.eventId)
     assert event is not None
@@ -67,7 +67,7 @@ async def create_reservation(reservation:Reservation,session:Session):
         reservationMethod=reservation.reservationMethod,
         callbackSuccessUrl=f"{FRONT_URL}/booking-success?order={order.id}",
         callbackCancelUrl=f"{FRONT_URL}/checkout/cancel?order={order.id}",
-        callbackUrl=f"{PUBLIC_API_URL}/api/v1/reservation/payments/orange/callback",   
+        callbackUrl=f"{PUBLIC_API_URL}/api/v1/reservation/callback",   
         reference=f"order-{order.id}",
     )
 
@@ -76,14 +76,13 @@ async def create_reservation(reservation:Reservation,session:Session):
 
 
 
-async def send_order(order_id:int,payload: PaymentDto,session:Session):
+async def send_order(order_id:UUID,payload:PaymentDto,session:Session):
     """
-    Dispatches the initialization request to SenePay, logs the response payload,
-    and returns a browser redirection directive.
+    Send the reservation order to the payment app
     """
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
-                # Send payload to SenePay API endpoint
+                # Send payload to SenePay API endpointreservation_id
                 resp = await client.post("http://localhost:8080/payment/merchantCashIn", json=payload.model_dump(mode="json", exclude_none=True))
                 resp.raise_for_status()
     except httpx.HTTPStatusError as e:
@@ -93,14 +92,14 @@ async def send_order(order_id:int,payload: PaymentDto,session:Session):
 
     data = resp.json()
 
-    order = session.get(Order, order_id)
+    order = session.get(Reservation, order_id)
     assert order is not None
     order.details = data          # keeps qrId, validFor, etc.
     order.status = "PENDING"      # adapt to your Order model
     session.add(order)
     session.commit()
 
-    # Return only what the front needs
+    # we return on the front the result 
     return {
         "orderId": order_id,
         "deepLink": data["deepLink"],
@@ -112,7 +111,7 @@ async def send_order(order_id:int,payload: PaymentDto,session:Session):
 
         
 
-def nbre_max_tickets(reservation:Reservation,event:Event):
+def nbre_max_tickets(reservation:ReservationDto,event:Event):
     assert event.maxToBuy is not None
     if reservation.numberOfTicket < 1 or reservation.numberOfTicket > event.maxToBuy:
         raise HTTPException(
@@ -120,7 +119,7 @@ def nbre_max_tickets(reservation:Reservation,event:Event):
             detail=f"Action refusée. Vous ne pouvez qu'acheter entre 1 et {reservation.eventMaxTicketBuyableByClient} tickets maximum."
         )
 
-def check_number_ticket_available(reservation: Reservation, event: Event, session: Session) -> None:
+def check_number_ticket_available(reservation: ReservationDto, event: Event, session: Session) -> None:
     # 1. Explicitly handle optional maxTicketAvailable instead of using `assert`
     if event.maxTicketAvailable is None:
         return
@@ -144,7 +143,7 @@ def check_number_ticket_available(reservation: Reservation, event: Event, sessio
         )
         
 
-def handle_client(reservation: Reservation, session: Session) -> Client:
+def handle_client(reservation: ReservationDto, session: Session) -> Client:
     # 1. Fetch and validate event existence early (Returns 404 instead of crashing with 500)
     event = session.get(Event, reservation.eventId)
     if not event:
@@ -204,23 +203,25 @@ def handle_client(reservation: Reservation, session: Session) -> Client:
 
     return client
 
-def create_order(reservation:Reservation,client:Client,session:Session):
+def create_order(reservationdto:ReservationDto,client:Client,session:Session):
     assert client.id is not None
     # 4. Create Order
-    order = Order(
+    reservation = Reservation(
         #id=f"CMD-2026-{uuid.uuid4().hex[:8].upper()}",
         clientId=client.id,
-        numberOfTicket=reservation.numberOfTicket,
+        numberOfTicket=reservationdto.numberOfTicket,
         status="PENDING",
-        eventId=reservation.eventId
+        eventId=reservationdto.eventId
     )
-    session.add(order)
+    session.add(reservation)
     session.commit()
-    session.refresh(order)
+    session.refresh(reservation)
 
-    return order
+    return reservation
 
-async def client_exception(reservation:Reservation):
+
+
+async def client_exception(reservation:ReservationDto):
     return 
     # 5. Handle bypass rules or payment redirection payload
     bypass_dict = get_ticket_bypass_dict()

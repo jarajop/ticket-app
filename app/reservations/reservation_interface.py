@@ -6,16 +6,22 @@ class PaymentCurrency(Enum):
     XOF="XOF"
     EUR="EUR"
 
-class PaymentMethod(Enum):
+class Operator(Enum):
     WAVE="WAVE"
     ORANGE_MONEY="ORANGE_MONEY"
+
+class ReservationStatus(str, Enum):
+    PENDING = "PENDING"
+    SUCCESS = "SUCCESS"
+    CANCELLED = "CANCELLED"
+    EXPIRED = "EXPIRED"
 
 class ReservationMethod(Enum):
     MOBILE_MONEY="MOBILE_MONEY"
     CARTE="CARTE"
     SUR_PLACE="SUR_PLACE"
 
-class Reservation(SQLModel):
+class ReservationDto(SQLModel):
     firstName: str 
     lastName: str 
     amount:int
@@ -24,9 +30,9 @@ class Reservation(SQLModel):
     phone: str 
     countryCode: str 
     numberOfTicket: int
-    methodPayment: PaymentMethod 
+    methodPayment: Operator 
     reservationMethod:ReservationMethod 
-    eventId: int
+    eventId: str
     eventMaxTicketAvailable: Optional[int]=None
     eventMaxTicketBuyableByClient: Optional[int]=None
 
@@ -37,7 +43,7 @@ class PaymentDto(SQLModel):
     countryCode: str
     phone: str
     currency: PaymentCurrency 
-    paymentMethod: PaymentMethod
+    paymentMethod: Operator
     reservationMethod: ReservationMethod
     callbackSuccessUrl:str 
     callbackCancelUrl:str

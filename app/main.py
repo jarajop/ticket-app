@@ -17,7 +17,7 @@ from dotenv import load_dotenv
 from httpx import Headers
 from pydantic import BaseModel, EmailStr
 from fastapi.staticfiles import StaticFiles
-from .model import Event ,Client, Order, Ticket  # Assuming standard pathing
+from .model import Event ,Client,Ticket,Reservation  # Assuming standard pathing
 
 from fastapi.middleware.cors import CORSMiddleware
 from .services.qr import verify_qr_payload
@@ -29,6 +29,9 @@ from sqlmodel import SQLModel
 import uuid
 from app.events.event_controllers_api import router as event_router
 from app.reservations.reservation_controllers  import router as reservation_router
+from app.callback.callback_controller  import router as callback_router
+
+
 load_dotenv()
 
 
@@ -43,6 +46,8 @@ app.add_middleware(
 session = Session(engine)
 app.include_router(event_router)
 app.include_router(reservation_router)
+app.include_router(callback_router)
+
 
 app.mount("/static", StaticFiles(directory="templates/static"), name="static")
 
@@ -91,8 +96,8 @@ class VerifyTicketRequest(BaseModel):
 @app.on_event("startup")
 def on_startup():
     print("database init")
-    #SQLModel.metadata.drop_all(bind=engine)
-    #SQLModel.metadata.create_all(bind=engine)
+    SQLModel.metadata.drop_all(bind=engine)
+    SQLModel.metadata.create_all(bind=engine)
     
  
 @app.get("/",response_class=HTMLResponse)
@@ -187,7 +192,7 @@ async def pay(
            
 
         # 3. Create a unified Order reference tracking payment skips
-        order = Order(
+        order = Reservation(
             id=f"CMD-2026-{uuid.uuid4().hex[:8].upper()}",
             client_id=client.id,
             ticket_count=number_of_ticket,
