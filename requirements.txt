@@ -11,3 +11,4 @@ weasyprint
 pydantic
 pyyaml
 psycopg2-binary
+psycopg
