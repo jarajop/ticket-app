@@ -7,6 +7,8 @@ from sqlmodel import Session
 from app.callback.callback_interface import TransactionCallBack, TransactionStatusEnum
 from app.model import Reservation
 from app.reservations.reservation_interface import ReservationStatus
+from app.services.mailer import send_pdf_email
+from app.tickets.ticket_services import ticket_generation
 
 SECRET="secret_key"
 
@@ -28,8 +30,7 @@ def update_reservation(transactionCallBack:TransactionCallBack,session:Session):
     return reservation
 
 
-
-def handle_ticket_generation(reservation:Reservation):
+async def handle_ticket_generation(reservation:Reservation,session:Session):
     if reservation.status==ReservationStatus.PENDING:
             raise HTTPException(status_code=404,detail=f"the reservation number {reservation.id} is still pending  no ticket available yet, if your money were taken contact us")
     if reservation.status!=ReservationStatus.CANCELLED:
@@ -37,5 +38,17 @@ def handle_ticket_generation(reservation:Reservation):
     
     if reservation.status!=ReservationStatus.EXPIRED:
             raise HTTPException(status_code=404,detail=f"the reservation number {reservation.id} expired no ticket available, if your money were taken contact us")
+    ticket_papers, pdf_files = ticket_generation(
+    reservation,
+    session
+    )
+    
+    await  send_pdf_email(
+        to_email=reservation.client.email,
+        subject=f"Vos billets - {reservation.event.name}",
+        html_body="<h2>Merci pour votre réservation !</h2><p>Vos billets sont en pièces jointes.</p>",
+        tickets=ticket_papers,
+        pdf_files=pdf_files
+    )
 
     

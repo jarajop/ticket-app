@@ -74,6 +74,7 @@ class CategorieReservation(SQLModel, table=True):
     event_id: str = Field(foreign_key="events.id", index=True)
 
     price: int = Field(nullable=False)
+
     label: str = Field(nullable=False)
 
     max_to_buy: Optional[int] = Field(default=None)
@@ -133,7 +134,7 @@ class Reservation(SQLModel, table=True):
     total_amount: int = Field(nullable=False)
     status: ReservationStatus = Field(default=ReservationStatus.PENDING)
     details: Optional[dict] = Field(default=None,sa_column=Column(JSONB))
-    createdAt: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     #Relationships
     client: Client = Relationship(back_populates="reservations")
@@ -147,8 +148,8 @@ class Ticket(SQLModel, table=True):
 
     __table_args__ = (
         CheckConstraint(
-            "amount >= 0",
-            name="ck_ticket_amount"
+            "price >= 0",
+            name="ck_ticket_price"
         ),
     )
     id: str = Field(primary_key=True, index=True, default_factory=uuid.uuid4)
@@ -158,7 +159,7 @@ class Ticket(SQLModel, table=True):
     event_id: str = Field(foreign_key="events.id", index=True, nullable=False)
     categorie_id:str= Field(foreign_key="categorie_reservations.id", index=True, nullable=False)
 
-    amount: int = Field(default=200, nullable=False)
+    price: int = Field(default=200, nullable=False)
     ticket_rank: Optional[int] = Field(default=None, index=True)
     created_at: datetime = Field(default_factory=datetime.now)
     sent_at: Optional[datetime] = None

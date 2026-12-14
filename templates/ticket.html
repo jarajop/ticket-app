@@ -1,280 +1,153 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<title>Billet {{ numero_format }}</title>
-<style>
-    @page {
-        /* NOTE: WeasyPrint has a flex-layout bug where, if the box height
-           exactly matches (or is too close to) the rendered content
-           height, flex children can silently fail to render (see the
-           QR side panel disappearing). 108mm gives ~5mm of headroom
-           over the ~103mm the content actually needs. Keep this margin
-           if you tweak font sizes / spacing below. */
-        size: 220mm 108mm;
-        margin: 0;
-    }
+    <meta charset="UTF-8">
 
-    :root {
-        --teal-dark: #14759D;
-        --teal: #3B94B5;
-        --mint: #4FD9CB;
-        --text-dark: #181818;
-        --border: #BEDBE6;
-        --bg-soft: #F6FBFC;
-    }
+    <style>
+        @page {
+            size: A5;
+            margin: 15px;
+        }
 
-    * { box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            color: #202020;
+        }
 
-    body {
-        margin: 0;
-        font-family: 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif;
-        color: var(--text-dark);
-        width: 220mm;
-        height: 108mm;
-    }
+        .ticket {
+            border: 2px solid #222;
+            border-radius: 12px;
+            padding: 24px;
+        }
 
-    .ticket {
-        width: 220mm;
-        height: 108mm;
-        position: relative;
-        display: flex;
-        background: #ffffff;
-        overflow: hidden;
-    }
+        .header {
+            text-align: center;
+            border-bottom: 1px dashed #aaa;
+            padding-bottom: 15px;
+        }
 
-    /* subtle background pattern */
-    .ticket::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(circle at 85% 15%, rgba(59,148,181,0.05), transparent 45%),
-                    radial-gradient(circle at 10% 90%, rgba(79,217,203,0.06), transparent 40%);
-        z-index: 0;
-    }
+        .header h1 {
+            font-size: 22px;
+        }
 
-    .main {
-        flex: 1 1 auto;
-        padding: 7mm 8mm 0 8mm;
-        position: relative;
-        z-index: 1;
-        display: flex;
-        flex-direction: column;
-    }
+        .category {
+            display: inline-block;
+            padding: 7px 18px;
+            background: #222;
+            color: white;
+            border-radius: 20px;
+            font-weight: bold;
+        }
 
-    .side {
-        flex: 0 0 58mm;
-        border-left: 2px dashed #cfd8dc;
-        padding: 7mm 7mm 0 7mm;
-        position: relative;
-        z-index: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        background: var(--bg-soft);
-    }
+        .details {
+            margin-top: 20px;
+        }
 
-    /* ---- header ---- */
-    .header-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-    }
+        .row {
+            margin-bottom: 12px;
+        }
 
-    .logo {
-        height: 17mm;
-    }
+        .label {
+            font-size: 11px;
+            color: #777;
+        }
 
-    .ticket-no-badge {
-        background: var(--teal-dark);
-        color: #fff;
-        font-weight: bold;
-        font-size: 10pt;
-        letter-spacing: 0.5px;
-        padding: 2mm 4mm;
-        border-radius: 20px;
-        white-space: nowrap;
-    }
+        .value {
+            font-size: 14px;
+            font-weight: bold;
+        }
 
-    /* ---- title ---- */
-    .title-block {
-        margin-top: 2mm;
-    }
-    .title-pre {
-        font-family: Georgia, 'Times New Roman', serif;
-        font-style: italic;
-        font-size: 13pt;
-        color: var(--text-dark);
-        margin: 0;
-        line-height: 1;
-    }
-    .title-main {
-        font-family: Georgia, 'Times New Roman', serif;
-        font-size: 30pt;
-        font-weight: bold;
-        margin: 0;
-        line-height: 1.05;
-        color: var(--text-dark);
-    }
-    .title-sub {
-        font-size: 8.5pt;
-        font-weight: bold;
-        color: var(--teal-dark);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-top: 1mm;
-    }
+        .qr {
+            text-align: center;
+            margin-top: 20px;
+        }
 
-    /* ---- info bar ---- */
-    .info-bar {
-        margin-top: 4mm;
-        border: 1.5px solid var(--border);
-        border-radius: 8px;
-        display: flex;
-        overflow: hidden;
-    }
-    .info-cell {
-        flex: 1;
-        padding: 3mm 4mm;
-        border-right: 1.5px solid var(--border);
-    }
-    .info-cell:last-child { border-right: none; }
-    .info-label {
-        font-size: 7pt;
-        color: #6b7b80;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin: 0 0 1mm 0;
-    }
-    .info-value {
-        font-size: 10.5pt;
-        font-weight: bold;
-        margin: 0;
-        color: var(--text-dark);
-    }
+        .qr img {
+            width: 120px;
+            height: 120px;
+        }
 
-    /* ---- attendee ---- */
-    .attendee {
-        margin-top: 4.5mm;
-    }
-    .attendee-label {
-        font-size: 7.5pt;
-        color: #6b7b80;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        margin: 0 0 1mm 0;
-    }
-    .attendee-name {
-        font-size: 17pt;
-        font-weight: bold;
-        margin: 0;
-        color: var(--teal-dark);
-    }
-
-    .spacer { flex: 1; }
-
-    /* ---- footer bar ---- */
-    .footer-bar {
-        margin: 4mm -8mm 0 -8mm;
-        background: var(--teal);
-        color: #fff;
-        padding: 3mm 8mm;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 8.5pt;
-        font-weight: bold;
-    }
-    .footer-bar .price {
-        font-size: 9.5pt;
-    }
-
-    /* ---- side panel (QR) ---- */
-    .qr-caption-top {
-        font-size: 7.5pt;
-        font-weight: bold;
-        color: var(--teal-dark);
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        text-align: center;
-        margin: 0 0 3mm 0;
-    }
-    .qr-box {
-        background: #fff;
-        border: 1.5px solid var(--border);
-        border-radius: 10px;
-        padding: 3mm;
-    }
-    .qr-box img {
-        width: 36mm;
-        height: 36mm;
-        display: block;
-    }
-    .qr-number {
-        margin-top: 3mm;
-        font-size: 14pt;
-        font-weight: bold;
-        color: var(--text-dark);
-        letter-spacing: 1px;
-    }
-    .qr-hint {
-        margin-top: 1mm;
-        font-size: 7pt;
-        color: #6b7b80;
-        text-align: center;
-    }
-</style>
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            color: #777;
+            margin-top: 15px;
+        }
+    </style>
 </head>
+
 <body>
-    <div class="ticket">
-        <div class="main">
-            <div class="header-row">
-                <img class="logo" src="{{ logo_src }}" alt="Dopamine">
-                <div class="ticket-no-badge">BILLET {{ ticket_rank }}</div>
-            </div>
 
-            <div class="title-block">
-                <p class="title-pre">Remise de</p>
-                <p class="title-main">parchemins</p>
-                <p class="title-sub">11&egrave;me Promotion Sortante de M&eacute;decine &mdash; IPFORMED</p>
-            </div>
+<div class="ticket">
 
-            <div class="info-bar">
-                <div class="info-cell">
-                    <p class="info-label">Date</p>
-                    <p class="info-value">Dim 19 juillet</p>
-                </div>
-                <div class="info-cell">
-                    <p class="info-label">A partir de</p>
-                    <p class="info-value">13H00</p>
-                </div>
-                <div class="info-cell">
-                    <p class="info-label">Lieu</p>
-                    <p class="info-value">Th&eacute;&acirc;tre National Daniel Sorano</p>
-                </div>
-            </div>
+    <div class="header">
 
-            <div class="attendee">
-                <p class="attendee-label">Billet nominatif &mdash; non cessible</p>
-                <p class="attendee-name">{{ prenom }} {{ nom }}</p>
-            </div>
+        <h1>{{ ticket.event_name }}</h1>
 
-            <div class="spacer"></div>
+        <p>{{ ticket.event_category }}</p>
 
-            <div class="footer-bar">
-                <span>Participation&nbsp;: 2&nbsp;000 FCFA</span>
-                <span class="price">Info 77 834 99 48 &nbsp;|&nbsp;  77 124 57 75</span>
-            </div>
-        </div>
+        <span class="category">
+            {{ ticket.category_label }}
+        </span>
 
-        <div class="side">
-            <p class="qr-caption-top">Scannez &agrave; l'entr&eacute;e</p>
-            <div class="qr-box">
-                <img src="{{ qr_src }}" alt="QR code">
-            </div>
-            <div class="qr-number">{{ code_ticket }}</div>
-            <p class="qr-hint">Ce billet est unique et nominatif</p>
-        </div>
     </div>
+
+    <div class="details">
+
+        <div class="row">
+            <div class="label">Participant</div>
+            <div class="value">
+                {{ ticket.first_name }} {{ ticket.last_name }}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="label">Lieu</div>
+            <div class="value">{{ ticket.event_location }}</div>
+        </div>
+
+        <div class="row">
+            <div class="label">Début</div>
+            <div class="value">{{ ticket.start_date }}</div>
+        </div>
+
+        <div class="row">
+            <div class="label">Fin</div>
+            <div class="value">{{ ticket.end_date }}</div>
+        </div>
+
+        <div class="row">
+            <div class="label">Prix</div>
+            <div class="value">{{ ticket.price }} FCFA</div>
+        </div>
+
+        <div class="row">
+            <div class="label">Billet</div>
+            <div class="value">
+                {{ ticket.ticket_rank }}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="label">Référence</div>
+            <div class="value">{{ ticket.id }}</div>
+        </div>
+
+    </div>
+
+    <div class="qr">
+
+        <img src="{{ ticket.qr_code }}" alt="QR Code">
+
+        <p>Présentez ce billet à l'entrée.</p>
+
+    </div>
+
+    <div class="footer">
+        {{ ticket.event_name }} - Billet électronique
+    </div>
+
+</div>
+
 </body>
 </html>

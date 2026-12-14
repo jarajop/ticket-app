@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlmodel import Session
 
 from app.callback.callback_interface import TransactionCallBack
-from app.callback.callback_service import update_reservation, verify
+from app.callback.callback_service import handle_ticket_generation, update_reservation, verify
 from app.database import get_db
 
 
@@ -32,7 +32,8 @@ async def orange_callback(request: Request, session: Session = Depends(get_db)):
     print("=============HERE THE CALL BACK BODY============================")
     print(transaction_callback)
     # 3. idempotently set status PAID / FAILED (callbacks can be retried)
-    update_reservation(transaction_callback,session)
+    reservation=update_reservation(transaction_callback,session)
     # 4. generate the tickets if PAID in background mode
-    handle_ticket_generation()
+    handle_ticket_generation(reservation,session)
+    
     return {"status": "ok"}  # reply 2xx quickly, or Orange will retry

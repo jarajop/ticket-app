@@ -13,17 +13,17 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.application import MIMEApplication
 
+from app.tickets.ticket_interface import TicketPaper
+
 
 load_dotenv()
-API_KEY=os.getenv("RESEND_API_KEY")
 APP_PASSWORD=os.getenv("APP_PASSWORD")
+assert  APP_PASSWORD!=None
 
 
-
-async def send_pdf_email(to_email: str, subject: str, html_body: str, tickets:[], pdf_files: list):
+async def send_pdf_email(to_email: str, subject: str, html_body: str, tickets:list[TicketPaper], pdf_files: list):
     sender_email = "cenn926@gmail.com"
     # CRITICAL: Use an environment variable for this in production!
-     
 
     msg = MIMEMultipart("mixed")
     msg["Subject"] = subject
@@ -36,7 +36,7 @@ async def send_pdf_email(to_email: str, subject: str, html_body: str, tickets:[]
     msg.attach(msg_body)
     # Attach the HTML payload
     for pdf_bytes,ticket in zip(pdf_files, tickets):
-        filename = f"billet_{ticket.ticket_rank:04d}.pdf"
+        filename = f"billet_{ticket.event_name}.pdf"
         # MIMEApplication safely packages the raw bytes natively
         part = MIMEApplication(pdf_bytes, _subtype="pdf")
         part.add_header("Content-Disposition", "attachment", filename=filename)
