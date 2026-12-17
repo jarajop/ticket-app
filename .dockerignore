@@ -1,0 +1,9 @@
+cat > .dockerignore << 'EOF'
+.venv
+node_modules
+__pycache__
+*.pyc
+.git
+.env
+*.db
+EOF
