@@ -1,4 +1,4 @@
-name: CI ticket-app
+name: CI ticket_app
 
 on:
   push:
@@ -22,3 +22,30 @@ jobs:
 
       - name: Construire l'image Docker
         run: docker build -t ticket-app:ci .
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && (github.ref_name == 'dev' || github.ref_name == 'cicd')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Nom de l'image en minuscules
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
