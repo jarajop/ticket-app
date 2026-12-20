@@ -17,8 +17,10 @@ async def post_reservation(reservationdto:ReservationDto,session:Session= Depend
 
 
 
-@router.get("/reservation/{reservation_id}/status")
-def reservation_status(reservation_id: int, session: Session = Depends(get_db)):
+@router.get("/{reservation_id}/status")
+def reservation_status(reservation_id:str, session: Session = Depends(get_db)):
+    print("======================here th reservation id===================")
+    print(reservation_id)
     reservation = session.get(Reservation, reservation_id)
     if not reservation:
         raise HTTPException(404)

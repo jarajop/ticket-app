@@ -20,23 +20,32 @@ def verify(raw: bytes, ts: str, sig: str):
         raise HTTPException(status_code=401,detail= "bad signature")
 
 def update_reservation(transactionCallBack:TransactionCallBack,session:Session):
+    print("===========HERE IN UPDATE RESERVATION====================")
     reservation=session.get(Reservation,transactionCallBack.reference)
     if reservation==None:
         raise HTTPException(status_code=404,detail=f"no reservation with id {transactionCallBack.reference} was found")
-    reservation.status=transactionCallBack.status #to change
+    if transactionCallBack.status == TransactionStatusEnum.SUCCESS:
+        reservation.status = ReservationStatus.SUCCESS
+
+    elif transactionCallBack.status == TransactionStatusEnum.FAILED:
+        reservation.status = ReservationStatus.CANCELLED
+
+    else:
+        reservation.status = ReservationStatus.PENDING
     session.add(reservation)
     session.commit()
     session.refresh(reservation)
+    print(reservation)
     return reservation
 
 
 async def handle_ticket_generation(reservation:Reservation,session:Session):
     if reservation.status==ReservationStatus.PENDING:
             raise HTTPException(status_code=404,detail=f"the reservation number {reservation.id} is still pending  no ticket available yet, if your money were taken contact us")
-    if reservation.status!=ReservationStatus.CANCELLED:
+    if reservation.status==ReservationStatus.CANCELLED:
         raise HTTPException(status_code=404,detail=f"the reservation number {reservation.id} failed no ticket available, if your money were taken contact us")
     
-    if reservation.status!=ReservationStatus.EXPIRED:
+    if reservation.status==ReservationStatus.EXPIRED:
             raise HTTPException(status_code=404,detail=f"the reservation number {reservation.id} expired no ticket available, if your money were taken contact us")
     ticket_papers, pdf_files = ticket_generation(
     reservation,

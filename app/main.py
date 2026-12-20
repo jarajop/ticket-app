@@ -96,7 +96,7 @@ class VerifyTicketRequest(BaseModel):
 @app.on_event("startup")
 def on_startup():
     print("database init")
-    SQLModel.metadata.drop_all(bind=engine)
+    #SQLModel.metadata.drop_all(bind=engine)
     SQLModel.metadata.create_all(bind=engine)
     
  

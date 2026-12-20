@@ -33,8 +33,12 @@ class ReservationDto(SQLModel):
     methodPayment: Operator 
     reservationMethod:ReservationMethod 
     eventId: str
+    categoryId:str
     eventMaxTicketAvailable: Optional[int]=None
     eventMaxTicketBuyableByClient: Optional[int]=None
+
+class ReservationRDTO(SQLModel):
+    pass
 
 class PaymentDto(SQLModel):
     firstName: str
@@ -43,7 +47,7 @@ class PaymentDto(SQLModel):
     countryCode: str
     phone: str
     currency: PaymentCurrency 
-    paymentMethod: Operator
+    operator: Operator
     reservationMethod: ReservationMethod
     callbackSuccessUrl:str 
     callbackCancelUrl:str

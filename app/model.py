@@ -79,6 +79,7 @@ class CategorieReservation(SQLModel, table=True):
 
     max_to_buy: Optional[int] = Field(default=None)
     number_ticket_available: Optional[int] = Field(default=None)
+    
 
     event: Event = Relationship(back_populates="categories")
 
@@ -91,7 +92,8 @@ class CategorieReservation(SQLModel, table=True):
 class Client(SQLModel, table=True):
     __tablename__ = "clients"
 
-    id: str = Field(primary_key=True, index=True, default_factory=uuid.uuid4)
+    id: str = Field(primary_key=True, index=True, default_factory=lambda: str(uuid.uuid4())
+)
     #id: int | None = Field(primary_key=True, index=True, default=None)
 
     first_name: str = Field(nullable=False)
@@ -125,7 +127,6 @@ class Reservation(SQLModel, table=True):
     )
 
     id: str = Field(primary_key=True,index=True,default_factory=lambda: str(uuid.uuid4()))
-
     client_id: str = Field(foreign_key="clients.id", index=True)
     event_id: str = Field(foreign_key="events.id", index=True)
     categorie_id: str = Field(foreign_key="categorie_reservations.id",index=True)
@@ -152,7 +153,8 @@ class Ticket(SQLModel, table=True):
             name="ck_ticket_price"
         ),
     )
-    id: str = Field(primary_key=True, index=True, default_factory=uuid.uuid4)
+    id: str = Field(primary_key=True, index=True,default_factory=lambda: str(uuid.uuid4())
+)
 
     client_id: str = Field(foreign_key="clients.id", index=True, nullable=False)
     reservation_id: str = Field(foreign_key="reservations.id", index=True, nullable=False)

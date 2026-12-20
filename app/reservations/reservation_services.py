@@ -6,8 +6,8 @@ import uuid
 
 from sqlmodel import Session
 
-from app.model import Ticket
-from app.reservations.reservation_interface import ReservationDto, ReservationMethod,PaymentDto
+from app.model import CategorieReservation, Ticket
+from app.reservations.reservation_interface import ReservationDto, ReservationMethod,PaymentDto, ReservationStatus
 from app.model import Event ,Client, Reservation, Ticket  # Assuming standard pathing
 
 import os
@@ -28,21 +28,25 @@ PAYMENT_URL = "http://localhost:8080/payment/merchantCashIn"
 
 async def create_reservation(reservation:ReservationDto,session:Session):
     # get the event
+    category = session.get(CategorieReservation,reservation.categoryId)
     event = session.get(Event,reservation.eventId)
+
     assert event is not None
+    assert category is not None
+
     #check the number of ticket max to buy
     print("=========== reservation service=============")
-    if (event.maxToBuy):
-         nbre_max_tickets(reservation,event)
+    if(category.max_to_buy):
+        nbre_max_tickets(reservation,category)
 
-    #check is the number restant of tickets is ok
-    if (event.maxTicketAvailable):
-        check_number_ticket_available(reservation,event,session)
+    #check if the number restant of tickets is ok
+    if (category.number_ticket_available):
+        check_number_ticket_available(reservation,category,session)
 
     #save the clients information
     client=handle_client(reservation,session)
 
-    order=create_order(reservation,client,session)
+    order=create_order(reservation,category,client,session)
 
     print("==================here the order======")
     print(order)
@@ -63,12 +67,12 @@ async def create_reservation(reservation:ReservationDto,session:Session):
         countryCode=reservation.countryCode,
         phone=reservation.phone,
         currency=reservation.currency,
-        paymentMethod=reservation.methodPayment,
+        operator=reservation.methodPayment,
         reservationMethod=reservation.reservationMethod,
         callbackSuccessUrl=f"{FRONT_URL}/booking-success?order={order.id}",
         callbackCancelUrl=f"{FRONT_URL}/checkout/cancel?order={order.id}",
         callbackUrl=f"{PUBLIC_API_URL}/api/v1/reservation/callback",   
-        reference=f"order-{order.id}",
+        reference=f"{order.id}",
     )
 
     return  await send_order(order.id, payment_dto, session)
@@ -76,7 +80,7 @@ async def create_reservation(reservation:ReservationDto,session:Session):
 
 
 
-async def send_order(order_id:UUID,payload:PaymentDto,session:Session):
+async def send_order(order_id:str,payload:PaymentDto,session:Session):
     """
     Send the reservation order to the payment app
     """
@@ -91,17 +95,15 @@ async def send_order(order_id:UUID,payload:PaymentDto,session:Session):
         raise HTTPException(503, detail="Payment service unreachable")
 
     data = resp.json()
-
     order = session.get(Reservation, order_id)
     assert order is not None
     order.details = data          # keeps qrId, validFor, etc.
-    order.status = "PENDING"      # adapt to your Order model
     session.add(order)
     session.commit()
 
     # we return on the front the result 
     return {
-        "orderId": order_id,
+        "reference": order_id,
         "deepLink": data["deepLink"],
         "deepLinks": data.get("deepLinks"),
         "qrCode": data["qrCode"],
@@ -111,17 +113,17 @@ async def send_order(order_id:UUID,payload:PaymentDto,session:Session):
 
         
 
-def nbre_max_tickets(reservation:ReservationDto,event:Event):
-    assert event.maxToBuy is not None
-    if reservation.numberOfTicket < 1 or reservation.numberOfTicket > event.maxToBuy:
+def nbre_max_tickets(reservation:ReservationDto,event:CategorieReservation):
+    assert event.max_to_buy is not None
+    if reservation.numberOfTicket < 1 or reservation.numberOfTicket > event.max_to_buy:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Action refusée. Vous ne pouvez qu'acheter entre 1 et {reservation.eventMaxTicketBuyableByClient} tickets maximum."
         )
 
-def check_number_ticket_available(reservation: ReservationDto, event: Event, session: Session) -> None:
+def check_number_ticket_available(reservation: ReservationDto, event: CategorieReservation, session: Session) -> None:
     # 1. Explicitly handle optional maxTicketAvailable instead of using `assert`
-    if event.maxTicketAvailable is None:
+    if event.number_ticket_available is None:
         return
 
     # 2. Filter tickets specifically by event.id
@@ -132,8 +134,8 @@ def check_number_ticket_available(reservation: ReservationDto, event: Event, ses
 
     total_sold = session.scalar(stmt) or 0
 
-    if (total_sold + reservation.numberOfTicket) > event.maxTicketAvailable:
-        remaining = max(0, event.maxTicketAvailable - total_sold)
+    if (total_sold + reservation.numberOfTicket) > event.number_ticket_available:
+        remaining = max(0, event.number_ticket_available - total_sold)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=(
@@ -146,6 +148,12 @@ def check_number_ticket_available(reservation: ReservationDto, event: Event, ses
 def handle_client(reservation: ReservationDto, session: Session) -> Client:
     # 1. Fetch and validate event existence early (Returns 404 instead of crashing with 500)
     event = session.get(Event, reservation.eventId)
+    print("=============== THE EVENT===========")
+    print(event)
+    category = session.get(CategorieReservation,reservation.categoryId)
+    print("=============== THE CATEGORY===========")
+    print(category)
+
     if not event:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -176,24 +184,25 @@ def handle_client(reservation: ReservationDto, session: Session) -> Client:
 
         # Save formatted_phone (with country code)
         client = Client(
-            prenom=reservation.firstName,
-            nom=reservation.lastName,
+            first_name=reservation.firstName,
+            last_name=reservation.lastName,
             email=reservation.email,
             phone=formatted_phone,
-            ticketsBoughtCount=0,
+            tickets_bought_count=0,
         )
         session.add(client)
 
     # 3. Validate ticket limit for BOTH new and existing clients
-    if event.maxToBuy:
-        total_requested = client.ticketsBoughtCount + reservation.numberOfTicket
-        if total_requested > event.maxToBuy:
+    assert category is not None
+    if category.max_to_buy:
+        total_requested = client.tickets_bought_count + reservation.numberOfTicket
+        if total_requested > category.max_to_buy:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=(
                     f"Action refusée. Vous possédez déjà"
-                    f" {client.ticketsBoughtCount} tickets. Le maximum autorisé"
-                    f" est {event.maxToBuy}."
+                    f" {client.tickets_bought_count} tickets. Le maximum autorisé"
+                    f" est {category.max_to_buy}."
                 ),
             )
 
@@ -203,15 +212,17 @@ def handle_client(reservation: ReservationDto, session: Session) -> Client:
 
     return client
 
-def create_order(reservationdto:ReservationDto,client:Client,session:Session):
+def create_order(reservationdto:ReservationDto,category:CategorieReservation,client:Client,session:Session):
     assert client.id is not None
     # 4. Create Order
     reservation = Reservation(
-        #id=f"CMD-2026-{uuid.uuid4().hex[:8].upper()}",
-        clientId=client.id,
-        numberOfTicket=reservationdto.numberOfTicket,
-        status="PENDING",
-        eventId=reservationdto.eventId
+        client_id=client.id,
+        number_of_tickets=reservationdto.numberOfTicket,
+        status=ReservationStatus.PENDING,
+        event_id=reservationdto.eventId,
+        categorie_id=reservationdto.categoryId,
+        unit_price=category.price,
+        total_amount=reservationdto.amount
     )
     session.add(reservation)
     session.commit()
