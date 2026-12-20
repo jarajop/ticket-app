@@ -1,5 +1,5 @@
 
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException
 
 from fastapi import APIRouter, Depends, Request
 from sqlmodel import Session
@@ -14,7 +14,7 @@ router=APIRouter(
 )
 
 @router.post("/callback")
-async def orange_callback(request: Request, session: Session = Depends(get_db)):
+async def orange_callback(request: Request,background_task:BackgroundTasks, session: Session = Depends(get_db)):
     raw = await request.body()
     print("=================THE CALL BACK  CONTROLLER WAS HIT====================================")
     #callback_service.check_signature()
@@ -34,6 +34,6 @@ async def orange_callback(request: Request, session: Session = Depends(get_db)):
     # 3. idempotently set status PAID / FAILED (callbacks can be retried)
     reservation=update_reservation(transaction_callback,session)
     # 4. generate the tickets if PAID in background mode
-    handle_ticket_generation(reservation,session)
+    background_task.add_task(handle_ticket_generation,reservation,session)
     
     return {"status": "ok"}  # reply 2xx quickly, or Orange will retry

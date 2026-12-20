@@ -52,5 +52,5 @@ def render_ticket_pdf(ticket: TicketPaper) -> bytes:
 
     return HTML(
         string=html_content,
-        base_url=str(TEMPLATE_DIR)
+        base_url=str(TEMPLATES_DIR)
     ).write_pdf()
