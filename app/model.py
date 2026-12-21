@@ -33,8 +33,9 @@ class Event(SQLModel, table=True):
 
     min_price: int = Field(default=0, nullable=False)
     event_cat: str = Field(default="default", nullable=False)
-
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(
+    default_factory=lambda: datetime.now(timezone.utc),
+    )
     start_date: datetime = Field(nullable=False)
     end_date: datetime = Field(nullable=False)
 
